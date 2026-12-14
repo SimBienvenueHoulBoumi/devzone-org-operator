@@ -33,7 +33,7 @@ spec:
           imagePullPolicy: IfNotPresent
           args:
             - --zitadel-url=http://zitadel.zitadel.svc.cluster.local:8080
-            - --zitadel-host=zitadel.devzone.localhost
+            - --zitadel-host=zitadel.devzone.internal
           ports:
             - name: metrics
               containerPort: 8080
