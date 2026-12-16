@@ -25,6 +25,15 @@ jobs:
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version-file: go.mod
+      # Dockerfile vérifié par hadolint (mode strict : un outil absent fait échouer) ; binaire épinglé et empreinte vérifiée
+      - name: Installer hadolint
+        env:
+          HADOLINT_VERSION: v2.16.1
+          HADOLINT_SHA256: a61d39d96e6567f80066a978f37374116392ebae7024f1e09130eb1c96402244
+        run: |
+          curl -fsSL -o /tmp/hadolint "https://github.com/hadolint/hadolint/releases/download/${HADOLINT_VERSION}/hadolint-linux-x86_64"
+          echo "${HADOLINT_SHA256}  /tmp/hadolint" | sha256sum -c -
+          sudo install -m 0755 /tmp/hadolint /usr/local/bin/hadolint
       - uses: simdevWarden/repowarden@e08ecfa1faf910b667daad2cac3173a0c1faec31 # v4.18.4
         with:
           strict: true # outillage installé ci-dessus : un outil absent fait échouer
