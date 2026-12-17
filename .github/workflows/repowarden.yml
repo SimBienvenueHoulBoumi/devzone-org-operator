@@ -34,7 +34,7 @@ jobs:
           curl -fsSL -o /tmp/hadolint "https://github.com/hadolint/hadolint/releases/download/${HADOLINT_VERSION}/hadolint-linux-x86_64"
           echo "${HADOLINT_SHA256}  /tmp/hadolint" | sha256sum -c -
           sudo install -m 0755 /tmp/hadolint /usr/local/bin/hadolint
-      - uses: simdevWarden/repowarden@47901eac7cb78d36a27cb1da621b1721cf2970a5 # v4.19.1
+      - uses: simdevWarden/repowarden@f62ec33c7e070cb7b2840e1aa8628b564e95945e # v4.19.2
         with:
           strict: true # outillage installé ci-dessus : un outil absent fait échouer
           # Seule la branche d'intégration entre dans la principale : une PR
