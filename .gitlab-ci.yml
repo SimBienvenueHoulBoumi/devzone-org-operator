@@ -58,3 +58,12 @@ repowarden:
   before_script:
     - go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
     - export PATH="$(go env GOPATH)/bin:$PATH"
+    # hadolint (Dockerfile) : binaire statique de la release v2.16.1, vérifié par somme de contrôle
+    - |
+      case "$(uname -m)" in
+        aarch64|arm64) HADOLINT_ARCH=arm64; HADOLINT_SHA=1456de767eff1cdd566a4a2f73d600f98d9f7af7e010212de98b40a02e02802e ;;
+        *) HADOLINT_ARCH=x86_64; HADOLINT_SHA=a61d39d96e6567f80066a978f37374116392ebae7024f1e09130eb1c96402244 ;;
+      esac
+      curl -fsSL -o /usr/local/bin/hadolint "https://github.com/hadolint/hadolint/releases/download/v2.16.1/hadolint-linux-${HADOLINT_ARCH}"
+      echo "${HADOLINT_SHA}  /usr/local/bin/hadolint" | sha256sum -c -
+      chmod +x /usr/local/bin/hadolint
