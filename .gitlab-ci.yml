@@ -1,0 +1,28 @@
+# CI GitLab : modèles partagés devzone-ci-templates (version figée) ; remplacent totalement GitHub Actions
+# (tests, contrôles repowarden, image, versions develop → main, tickets). GitHub ne sert que de sauvegarde.
+include:
+  - project: devzone/devzone-ci-templates
+    ref: v1.0.2
+    file:
+      - templates/workflow.yml
+      - templates/go.yml
+      - templates/repowarden.yml
+      - templates/release.yml
+      - templates/tickets.yml
+
+# Tests du projet : la cible du Makefile télécharge les binaires envtest (setup-envtest).
+test:
+  script:
+    - make test
+
+# hadolint vérifie le Dockerfile (exigé par repowarden en mode strict) : binaire statique v2.16.1, somme vérifiée.
+repowarden:
+  before_script:
+    - |
+      case "$(uname -m)" in
+        aarch64|arm64) HADOLINT_ARCH=arm64; HADOLINT_SHA=1456de767eff1cdd566a4a2f73d600f98d9f7af7e010212de98b40a02e02802e ;;
+        *) HADOLINT_ARCH=x86_64; HADOLINT_SHA=a61d39d96e6567f80066a978f37374116392ebae7024f1e09130eb1c96402244 ;;
+      esac
+      curl -fsSL -o /usr/local/bin/hadolint "https://github.com/hadolint/hadolint/releases/download/v2.16.1/hadolint-linux-${HADOLINT_ARCH}"
+      echo "${HADOLINT_SHA}  /usr/local/bin/hadolint" | sha256sum -c -
+      chmod +x /usr/local/bin/hadolint
