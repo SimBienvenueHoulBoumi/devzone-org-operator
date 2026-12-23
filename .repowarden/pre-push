@@ -33,4 +33,8 @@ go vet ./... || fail "go vet"
 step "make test (unit tests and envtest controller tests)"
 make test || fail "make test"
 
+# Known vulnerabilities reachable from the code (modules and Go toolchain), version pinned
+step "govulncheck"
+go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./... || fail "govulncheck (update the module or the toolchain line of go.mod)"
+
 printf '\n✔ devzone-org-operator checks: all passed\n'
