@@ -1,0 +1,39 @@
+# repowarden checks in CI, required to merge into develop and main (branch ruleset).
+# Same checks as the pre-push hook: commit messages, Go formatting, vet and tests, Dockerfile.
+name: repowarden
+
+on:
+  pull_request:
+    # edited: checks again when the PR title (the squash commit message) changes
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write # fix-pr: a work PR aimed at main is retargeted to develop
+
+jobs:
+  repowarden:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # full history: commit messages, diff from the base
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      # Dockerfile checked by hadolint; pinned binary, checksum verified
+      - name: Install hadolint
+        env:
+          HADOLINT_VERSION: v2.16.1
+          HADOLINT_SHA256: a61d39d96e6567f80066a978f37374116392ebae7024f1e09130eb1c96402244
+        run: |
+          curl -fsSL -o /tmp/hadolint "https://github.com/hadolint/hadolint/releases/download/${HADOLINT_VERSION}/hadolint-linux-x86_64"
+          echo "${HADOLINT_SHA256}  /tmp/hadolint" | sha256sum -c -
+          sudo install -m 0755 /tmp/hadolint /usr/local/bin/hadolint
+      - uses: simdevWarden/repowarden@b23ac03e4ca297fe5f1d3b00f42485f08bf577bf # v4.19.3
+        with:
+          strict: true # tools installed above: a missing tool fails the check
+          fix-pr: "true"
