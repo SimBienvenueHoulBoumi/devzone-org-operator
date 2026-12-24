@@ -1,5 +1,5 @@
 # repowarden checks in CI, required to merge into develop and main (branch ruleset).
-# Same checks as the pre-push hook: commit messages, Go formatting, vet and tests, Dockerfile.
+# Same checks as the pre-push hook: commit messages, Go and manifest formatting, vet and tests, dead code, Dockerfile.
 name: repowarden
 
 on:
@@ -33,6 +33,14 @@ jobs:
           curl -fsSL -o /tmp/hadolint "https://github.com/hadolint/hadolint/releases/download/${HADOLINT_VERSION}/hadolint-linux-x86_64"
           echo "${HADOLINT_SHA256}  /tmp/hadolint" | sha256sum -c -
           sudo install -m 0755 /tmp/hadolint /usr/local/bin/hadolint
+      # Manifestes kustomize (config/) formatés par prettier ; version épinglée
+      - name: Install prettier
+        run: npm install -g prettier@3.10.3
+      # Analyse du code mort Go ; version épinglée
+      - name: Install staticcheck
+        run: |
+          go install honnef.co/go/tools/cmd/staticcheck@v0.8.2
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
       - uses: simdevWarden/repowarden@2deb05067932c6b8427e9191f216788c358075d8 # v4.21.0
         with:
           strict: true # tools installed above: a missing tool fails the check
