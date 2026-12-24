@@ -37,6 +37,7 @@ type OrganizationReconciler struct {
 // +kubebuilder:rbac:groups=platform.devzone.io,resources=organizations/status,verbs=get;update;patch
 // +kubebuilder:rbac:groups="",resources=namespaces,verbs=get;list;watch;create;update;patch
 // +kubebuilder:rbac:groups="",resources=resourcequotas,verbs=get;list;watch;create;update;patch
+// +kubebuilder:rbac:groups="",resources=limitranges,verbs=get;list;watch;create;update;patch
 // +kubebuilder:rbac:groups=networking.k8s.io,resources=networkpolicies,verbs=get;list;watch;create;update;patch
 // +kubebuilder:rbac:groups=argoproj.io,resources=appprojects,verbs=get;list;watch;create;update;patch
 // +kubebuilder:rbac:groups=coordination.k8s.io,resources=leases,verbs=get;list;watch;create;update;patch;delete
@@ -58,7 +59,7 @@ func (r *OrganizationReconciler) Reconcile(ctx context.Context, req ctrl.Request
 		log.Error(err, "réconciliation incomplète", "organisation", org.Name)
 		return ctrl.Result{}, r.setReady(ctx, &org, metav1.ConditionFalse, "EchecApplication", err.Error())
 	}
-	return ctrl.Result{}, r.setReady(ctx, &org, metav1.ConditionTrue, "Applique", "namespace, quota, isolation réseau et projet Argo CD en place")
+	return ctrl.Result{}, r.setReady(ctx, &org, metav1.ConditionTrue, "Applique", "namespace, quota, valeurs par défaut, isolation réseau et projet Argo CD en place")
 }
 
 // apply crée ou corrige chaque objet de l'organisation.
@@ -76,6 +77,15 @@ func (r *OrganizationReconciler) apply(ctx context.Context, org *platformv1alpha
 		quota.Spec = wantQuota.Spec
 	}); err != nil {
 		return fmt.Errorf("quota : %w", err)
+	}
+
+	wantLR := resources.LimitRange(org)
+	lr := &corev1.LimitRange{ObjectMeta: metav1.ObjectMeta{Name: wantLR.Name, Namespace: wantLR.Namespace}}
+	if err := r.upsert(ctx, org, lr, func() {
+		mergeLabels(&lr.ObjectMeta, wantLR.Labels)
+		lr.Spec = wantLR.Spec
+	}); err != nil {
+		return fmt.Errorf("valeurs par défaut des conteneurs : %w", err)
 	}
 
 	wantNP := resources.NetworkPolicy(org, r.Config.IngressNamespaces)
@@ -145,6 +155,7 @@ func (r *OrganizationReconciler) SetupWithManager(mgr ctrl.Manager) error {
 		For(&platformv1alpha1.Organization{}).
 		Owns(&corev1.Namespace{}).
 		Owns(&corev1.ResourceQuota{}).
+		Owns(&corev1.LimitRange{}).
 		Owns(&networkingv1.NetworkPolicy{}).
 		Owns(proj).
 		Named("organization").
