@@ -41,7 +41,7 @@ jobs:
         run: |
           go install honnef.co/go/tools/cmd/staticcheck@v0.8.2
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
-      - uses: simdevWarden/repowarden@2deb05067932c6b8427e9191f216788c358075d8 # v4.21.0
+      - uses: simdevWarden/repowarden@5f0554092e4078a692fe363d84699cc27f669ca0 # v4.21.1
         with:
           strict: true # tools installed above: a missing tool fails the check
           fix-pr: "true"
