@@ -28,7 +28,7 @@ permissions: {}
 
 jobs:
   tickets:
-    uses: simdevWarden/repowarden/.github/workflows/tickets.yml@b23ac03e4ca297fe5f1d3b00f42485f08bf577bf # v4.19.3
+    uses: simdevWarden/repowarden/.github/workflows/tickets.yml@2deb05067932c6b8427e9191f216788c358075d8 # v4.21.0
     permissions:
       { contents: write, issues: write, pull-requests: write, statuses: write }
     # GitHub App (repowarden app init) : ses actions déclenchent les autres workflows

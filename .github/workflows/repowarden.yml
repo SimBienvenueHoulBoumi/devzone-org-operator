@@ -33,7 +33,7 @@ jobs:
           curl -fsSL -o /tmp/hadolint "https://github.com/hadolint/hadolint/releases/download/${HADOLINT_VERSION}/hadolint-linux-x86_64"
           echo "${HADOLINT_SHA256}  /tmp/hadolint" | sha256sum -c -
           sudo install -m 0755 /tmp/hadolint /usr/local/bin/hadolint
-      - uses: simdevWarden/repowarden@b23ac03e4ca297fe5f1d3b00f42485f08bf577bf # v4.19.3
+      - uses: simdevWarden/repowarden@2deb05067932c6b8427e9191f216788c358075d8 # v4.21.0
         with:
           strict: true # tools installed above: a missing tool fails the check
           fix-pr: "true"
