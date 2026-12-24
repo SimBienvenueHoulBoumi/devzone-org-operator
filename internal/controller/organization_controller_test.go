@@ -52,7 +52,17 @@ func TestOrganizationCreeSonEspaceComplet(t *testing.T) {
 		if q.Spec.Hard.Pods().Value() != 20 {
 			return fmt.Errorf("quota de pods = %d", q.Spec.Hard.Pods().Value())
 		}
+		if lim, ok := q.Spec.Hard[corev1.ResourceLimitsMemory]; !ok || lim.Cmp(q.Spec.Hard[corev1.ResourceRequestsMemory]) <= 0 {
+			return fmt.Errorf("limits.memory absent ou pas au-dessus des requests")
+		}
 		return ownedBy(&q)
+	})
+	eventually(t, func() error {
+		var lr corev1.LimitRange
+		if err := k8sClient.Get(testCtx, client.ObjectKey{Namespace: "org-acme", Name: "org-defaults"}, &lr); err != nil {
+			return err
+		}
+		return ownedBy(&lr)
 	})
 	eventually(t, func() error {
 		var np networkingv1.NetworkPolicy

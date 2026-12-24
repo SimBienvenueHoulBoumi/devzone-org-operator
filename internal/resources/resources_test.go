@@ -3,6 +3,7 @@ package resources
 import (
 	"testing"
 
+	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
@@ -74,5 +75,26 @@ func TestAppProjectLimiteAuNamespaceEtAuxGroupesDeLOrganisation(t *testing.T) {
 	admin := roles[1].(map[string]interface{})
 	if g := admin["groups"].([]interface{}); len(g) != 1 || g[0] != "4037:argocd-admin" {
 		t.Fatalf("groupes admin inattendus : %v", g)
+	}
+}
+
+// Pourquoi : le quota borne aussi les limites mémoire (au double de la réserve), et les conteneurs muets
+// reçoivent des valeurs par défaut au lieu d'être refusés par ce quota.
+func TestQuotaBoundsMemoryLimitsAndDefaultsFillContainers(t *testing.T) {
+	org := &platformv1alpha1.Organization{Spec: platformv1alpha1.OrganizationSpec{Slug: "acme", ZitadelID: "1"}}
+	q := ResourceQuota(org, Quota{CPU: resource.MustParse("2"), Memory: resource.MustParse("4Gi"), Pods: 20})
+	if got := q.Spec.Hard[corev1.ResourceLimitsMemory]; got.Cmp(resource.MustParse("8Gi")) != 0 {
+		t.Fatalf("limits.memory = %s, want 8Gi", got.String())
+	}
+	lr := LimitRange(org)
+	if lr.Namespace != "org-acme" || len(lr.Spec.Limits) != 1 {
+		t.Fatalf("unexpected LimitRange: %+v", lr)
+	}
+	item := lr.Spec.Limits[0]
+	if _, ok := item.Default[corev1.ResourceCPU]; ok {
+		t.Fatal("no default CPU limit expected")
+	}
+	if item.Default.Memory().Cmp(resource.MustParse("512Mi")) != 0 || item.DefaultRequest.Memory().Cmp(resource.MustParse("64Mi")) != 0 {
+		t.Fatalf("unexpected defaults: %+v", item)
 	}
 }

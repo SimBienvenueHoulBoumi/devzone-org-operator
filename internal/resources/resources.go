@@ -96,16 +96,42 @@ func ResolveQuota(org *platformv1alpha1.Organization, def Quota) Quota {
 	return q
 }
 
+// memoryLimitFactor borne la somme des limites mémoire par rapport à la mémoire réservée :
+// une organisation peut déborder jusqu'au double de ce qu'elle réserve, jamais plus.
+const memoryLimitFactor = 2
+
 // ResourceQuota plafonne les ressources du namespace de l'organisation.
 func ResourceQuota(org *platformv1alpha1.Organization, q Quota) *corev1.ResourceQuota {
+	memLimit := *resource.NewQuantity(q.Memory.Value()*memoryLimitFactor, resource.BinarySI)
 	return &corev1.ResourceQuota{
 		ObjectMeta: metav1.ObjectMeta{Name: "org-quota", Namespace: NamespaceName(org), Labels: Labels(org)},
 		Spec: corev1.ResourceQuotaSpec{
 			Hard: corev1.ResourceList{
 				corev1.ResourceRequestsCPU:    q.CPU,
 				corev1.ResourceRequestsMemory: q.Memory,
+				corev1.ResourceLimitsMemory:   memLimit,
 				corev1.ResourcePods:           *resource.NewQuantity(q.Pods, resource.DecimalSI),
 			},
+		},
+	}
+}
+
+// LimitRange donne des valeurs par défaut aux conteneurs qui ne déclarent rien : sans elles, le quota
+// (requests et limites mémoire) refuserait leurs pods. Pas de limite CPU : le CPU reste partagé.
+func LimitRange(org *platformv1alpha1.Organization) *corev1.LimitRange {
+	return &corev1.LimitRange{
+		ObjectMeta: metav1.ObjectMeta{Name: "org-defaults", Namespace: NamespaceName(org), Labels: Labels(org)},
+		Spec: corev1.LimitRangeSpec{
+			Limits: []corev1.LimitRangeItem{{
+				Type: corev1.LimitTypeContainer,
+				DefaultRequest: corev1.ResourceList{
+					corev1.ResourceMemory: resource.MustParse("64Mi"),
+					corev1.ResourceCPU:    resource.MustParse("50m"),
+				},
+				Default: corev1.ResourceList{
+					corev1.ResourceMemory: resource.MustParse("512Mi"),
+				},
+			}},
 		},
 	}
 }
