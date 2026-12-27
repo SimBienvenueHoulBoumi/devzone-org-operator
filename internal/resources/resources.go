@@ -27,9 +27,6 @@ const (
 
 	// RoleArgoCDRead est le rôle Zitadel qui donne la lecture dans Argo CD.
 	RoleArgoCDRead = "argocd-read"
-	// LegacyRoleArgoCDRead est l'ancienne clé de RoleArgoCDRead, encore acceptée le temps que tous les accès
-	// soient migrés (infra-ansible #348).
-	LegacyRoleArgoCDRead = "argocd-lecture"
 	// RoleArgoCDAdmin est le rôle Zitadel qui donne l'administration dans Argo CD.
 	RoleArgoCDAdmin = "argocd-admin"
 )
@@ -181,9 +178,7 @@ func AppProject(org *platformv1alpha1.Organization, argocdNamespace string) *uns
 			map[string]interface{}{
 				"name":        "read",
 				"description": "Read the organization's applications",
-				"groups": []interface{}{
-					Group(org, RoleArgoCDRead), Group(org, LegacyRoleArgoCDRead), Group(org, RoleArgoCDAdmin),
-				},
+				"groups":      []interface{}{Group(org, RoleArgoCDRead), Group(org, RoleArgoCDAdmin)},
 				"policies": []interface{}{
 					"p, proj:" + ns + ":read, applications, get, " + ns + "/*, allow",
 				},
