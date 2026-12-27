@@ -6,13 +6,13 @@ obtient son espace en moins de 30 secondes ; supprimée ou désactivée, son esp
 
 ## Ce que reçoit chaque organisation
 
-| Objet                             | Rôle                                                                                                                                                                          |
-| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Namespace `org-<slug>`            | espace de l'organisation, sécurité des pods `baseline`                                                                                                                        |
-| `ResourceQuota` `org-quota`       | plafond CPU, mémoire et pods (valeurs par défaut ou propres à l'organisation) ; limites mémoire bornées au double de la mémoire réservée                                      |
-| `LimitRange` `org-defaults`       | valeurs par défaut des conteneurs qui ne déclarent rien (request 64Mi / 50m, limite mémoire 512Mi, pas de limite CPU)                                                         |
-| `NetworkPolicy` `org-isolation`   | n'accepte que le trafic du namespace et de Traefik : pas de trafic entre organisations                                                                                        |
-| `AppProject` Argo CD `org-<slug>` | déploiements limités au namespace, aucune ressource de niveau cluster, rôles `lecture` et `admin` liés aux groupes `<zitadelID>:argocd-lecture` et `<zitadelID>:argocd-admin` |
+| Objet                             | Rôle                                                                                                                                                                                                                                          |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Namespace `org-<slug>`            | espace de l'organisation, sécurité des pods `baseline`                                                                                                                                                                                        |
+| `ResourceQuota` `org-quota`       | plafond CPU, mémoire et pods (valeurs par défaut ou propres à l'organisation) ; limites mémoire bornées au double de la mémoire réservée                                                                                                      |
+| `LimitRange` `org-defaults`       | valeurs par défaut des conteneurs qui ne déclarent rien (request 64Mi / 50m, limite mémoire 512Mi, pas de limite CPU)                                                                                                                         |
+| `NetworkPolicy` `org-isolation`   | n'accepte que le trafic du namespace et de Traefik : pas de trafic entre organisations                                                                                                                                                        |
+| `AppProject` Argo CD `org-<slug>` | déploiements limités au namespace, aucune ressource de niveau cluster, rôles `read` et `admin` liés aux groupes `<zitadelID>:argocd-read` (et l'ancienne clé `<zitadelID>:argocd-lecture` pendant la migration) et `<zitadelID>:argocd-admin` |
 
 ## Architecture
 
@@ -82,7 +82,7 @@ si une ligne attendue a changé. devzone-agent range ce chart dans son paquet ho
   applique (Calico, Cilium). L'isolation réseau entre organisations ne sera réelle qu'après recréation
   du cluster avec `--cni=calico`.
 - **Non déployé** : le compte machine Zitadel dédié et son jeton restent à créer (rôle Ansible).
-- **Groupes OIDC** : les rôles `lecture` / `admin` des `AppProject` attendent des groupes
+- **Groupes OIDC** : les rôles `read` / `admin` des `AppProject` attendent des groupes
   `<zitadelID>:<rôle>` dans le jeton Argo CD ; le branchement Argo CD ↔ Zitadel est l'étape suivante.
 - **Rôles par défaut** des nouveaux utilisateurs (portail, Argo CD lecture) : à ajouter à `sync`
   une fois le projet et les rôles créés dans Zitadel.

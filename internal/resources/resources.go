@@ -26,7 +26,10 @@ const (
 	ZitadelIDLabel = "platform.devzone.io/zitadel-id"
 
 	// RoleArgoCDRead est le rôle Zitadel qui donne la lecture dans Argo CD.
-	RoleArgoCDRead = "argocd-lecture"
+	RoleArgoCDRead = "argocd-read"
+	// LegacyRoleArgoCDRead est l'ancienne clé de RoleArgoCDRead, encore acceptée le temps que tous les accès
+	// soient migrés (infra-ansible #348).
+	LegacyRoleArgoCDRead = "argocd-lecture"
 	// RoleArgoCDAdmin est le rôle Zitadel qui donne l'administration dans Argo CD.
 	RoleArgoCDAdmin = "argocd-admin"
 )
@@ -168,7 +171,7 @@ func AppProject(org *platformv1alpha1.Organization, argocdNamespace string) *uns
 	u.SetNamespace(argocdNamespace)
 	u.SetLabels(Labels(org))
 	u.Object["spec"] = map[string]interface{}{
-		"description": "Organisation " + org.Spec.DisplayName,
+		"description": "Organization " + org.Spec.DisplayName,
 		"sourceRepos": []interface{}{"*"},
 		"destinations": []interface{}{
 			map[string]interface{}{"server": "https://kubernetes.default.svc", "namespace": ns},
@@ -176,16 +179,18 @@ func AppProject(org *platformv1alpha1.Organization, argocdNamespace string) *uns
 		"clusterResourceWhitelist": []interface{}{},
 		"roles": []interface{}{
 			map[string]interface{}{
-				"name":        "lecture",
-				"description": "Lecture des applications de l'organisation",
-				"groups":      []interface{}{Group(org, RoleArgoCDRead), Group(org, RoleArgoCDAdmin)},
+				"name":        "read",
+				"description": "Read the organization's applications",
+				"groups": []interface{}{
+					Group(org, RoleArgoCDRead), Group(org, LegacyRoleArgoCDRead), Group(org, RoleArgoCDAdmin),
+				},
 				"policies": []interface{}{
-					"p, proj:" + ns + ":lecture, applications, get, " + ns + "/*, allow",
+					"p, proj:" + ns + ":read, applications, get, " + ns + "/*, allow",
 				},
 			},
 			map[string]interface{}{
 				"name":        "admin",
-				"description": "Administration des applications de l'organisation",
+				"description": "Administer the organization's applications",
 				"groups":      []interface{}{Group(org, RoleArgoCDAdmin)},
 				"policies": []interface{}{
 					"p, proj:" + ns + ":admin, applications, *, " + ns + "/*, allow",
