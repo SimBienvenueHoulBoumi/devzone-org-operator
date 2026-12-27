@@ -60,6 +60,14 @@ make docker-build   # construit l'image directement dans minikube (profil devzon
 make deploy         # kubectl apply -k config/default
 ```
 
+## Chart Helm (installation hors ligne)
+
+Chaque tag `vX.Y.Z` attache à sa release `devzone-org-operator-X.Y.Z.tgz` et son `.sha256`, construits depuis
+`config/` par `hack/build-chart.sh` (workflow `image`). Seuls l'image (`image`) et les adresses de Zitadel
+(`zitadelUrl`, `zitadelHost`) sont des valeurs ; le reste est repris tel quel de `config/`, et le script échoue
+si une ligne attendue a changé. devzone-agent range ce chart dans son paquet hors ligne : un cluster sans accès
+à ce dépôt installe l'opérateur depuis le registre de l'organisation.
+
 ## Sécurité
 
 - Image distroless, utilisateur non root, système de fichiers en lecture seule, aucune capacité Linux.

@@ -68,3 +68,32 @@ jobs:
           subject-name: ${{ env.KO_DOCKER_REPO }}
           subject-digest: ${{ steps.ko.outputs.digest }}
           push-to-registry: true
+
+  # Chart Helm construit depuis config/ (hack/build-chart.sh), attaché à la release du tag : devzone-agent le
+  # range dans son paquet hors ligne, pour installer l'opérateur sans accès à ce dépôt.
+  chart:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Check the tag
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::tag $TAG: vX.Y.Z expected"; exit 1; }
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.TAG }}
+
+      # helm est fourni par l'image ubuntu-latest des runners GitHub
+      - name: Build the chart
+        run: hack/build-chart.sh "$TAG" dist
+
+      - name: Attach the chart to the release
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 \
+            || gh release create "$TAG" --verify-tag --title "$TAG" --notes "devzone-org-operator $TAG"
+          gh release upload "$TAG" dist/* --clobber
