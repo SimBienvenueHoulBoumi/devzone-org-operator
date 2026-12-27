@@ -37,4 +37,12 @@ make test || fail "make test"
 step "govulncheck"
 go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./... || fail "govulncheck (update the module or the toolchain line of go.mod)"
 
+# Helm chart built from config/ as the tag workflow does: a changed manifest line must not break it
+step "helm chart"
+if command -v helm >/dev/null; then
+    hack/build-chart.sh v0.0.0 "$tmp/chart" >/dev/null || fail "hack/build-chart.sh"
+else
+    printf 'helm not found: chart check skipped\n'
+fi
+
 printf '\n✔ devzone-org-operator checks: all passed\n'
