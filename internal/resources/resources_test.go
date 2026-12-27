@@ -1,6 +1,7 @@
 package resources
 
 import (
+	"fmt"
 	"testing"
 
 	corev1 "k8s.io/api/core/v1"
@@ -75,6 +76,22 @@ func TestAppProjectLimiteAuNamespaceEtAuxGroupesDeLOrganisation(t *testing.T) {
 	admin := roles[1].(map[string]interface{})
 	if g := admin["groups"].([]interface{}); len(g) != 1 || g[0] != "4037:argocd-admin" {
 		t.Fatalf("groupes admin inattendus : %v", g)
+	}
+}
+
+// Pourquoi : la lecture reste ouverte à l'ancienne clé du rôle tant que les accès ne sont pas tous migrés.
+func TestAppProjectReadRoleAcceptsTheLegacyKey(t *testing.T) {
+	roles, _, _ := unstructured.NestedSlice(AppProject(testOrg(), "argocd").Object, "spec", "roles")
+	read := roles[0].(map[string]interface{})
+	if read["name"] != "read" {
+		t.Fatalf("read role name = %v", read["name"])
+	}
+	want := []interface{}{"4037:argocd-read", "4037:argocd-lecture", "4037:argocd-admin"}
+	if g := read["groups"].([]interface{}); fmt.Sprint(g) != fmt.Sprint(want) {
+		t.Fatalf("read groups = %v, want %v", g, want)
+	}
+	if p := read["policies"].([]interface{}); len(p) != 1 || p[0] != "p, proj:org-acme:read, applications, get, org-acme/*, allow" {
+		t.Fatalf("read policies = %v", p)
 	}
 }
 
