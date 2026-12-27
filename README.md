@@ -12,7 +12,7 @@ obtient son espace en moins de 30 secondes ; supprimée ou désactivée, son esp
 | `ResourceQuota` `org-quota`       | plafond CPU, mémoire et pods (valeurs par défaut ou propres à l'organisation) ; limites mémoire bornées au double de la mémoire réservée                                                                                                      |
 | `LimitRange` `org-defaults`       | valeurs par défaut des conteneurs qui ne déclarent rien (request 64Mi / 50m, limite mémoire 512Mi, pas de limite CPU)                                                                                                                         |
 | `NetworkPolicy` `org-isolation`   | n'accepte que le trafic du namespace et de Traefik : pas de trafic entre organisations                                                                                                                                                        |
-| `AppProject` Argo CD `org-<slug>` | déploiements limités au namespace, aucune ressource de niveau cluster, rôles `read` et `admin` liés aux groupes `<zitadelID>:argocd-read` (et l'ancienne clé `<zitadelID>:argocd-lecture` pendant la migration) et `<zitadelID>:argocd-admin` |
+| `AppProject` Argo CD `org-<slug>` | déploiements limités au namespace, aucune ressource de niveau cluster, rôles `read` et `admin` liés aux groupes `<zitadelID>:argocd-read` et `<zitadelID>:argocd-admin` |
 
 ## Architecture
 

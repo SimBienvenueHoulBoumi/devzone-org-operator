@@ -79,14 +79,13 @@ func TestAppProjectLimiteAuNamespaceEtAuxGroupesDeLOrganisation(t *testing.T) {
 	}
 }
 
-// Pourquoi : la lecture reste ouverte à l'ancienne clé du rôle tant que les accès ne sont pas tous migrés.
-func TestAppProjectReadRoleAcceptsTheLegacyKey(t *testing.T) {
+func TestAppProjectReadRoleMapsReadAndAdmin(t *testing.T) {
 	roles, _, _ := unstructured.NestedSlice(AppProject(testOrg(), "argocd").Object, "spec", "roles")
 	read := roles[0].(map[string]interface{})
 	if read["name"] != "read" {
 		t.Fatalf("read role name = %v", read["name"])
 	}
-	want := []interface{}{"4037:argocd-read", "4037:argocd-lecture", "4037:argocd-admin"}
+	want := []interface{}{"4037:argocd-read", "4037:argocd-admin"}
 	if g := read["groups"].([]interface{}); fmt.Sprint(g) != fmt.Sprint(want) {
 		t.Fatalf("read groups = %v, want %v", g, want)
 	}
